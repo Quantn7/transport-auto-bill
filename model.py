@@ -1,4 +1,4 @@
-from typing import *
+from typing import List, Dict, Optional
 from dataclasses import dataclass
 
 
@@ -20,17 +20,27 @@ class Order:
         self.cbm = cbm
         self.store_id = store_id
         self.trip_ids: List[str] = []
-        self._assigned: Dict[str, dict] = {}
+        self._assigned: Dict[str, Optional[dict]] = {}
         # {trip_id: {'weight': float, 'cbm': float}}
+
+    def __eq__(self, other):
+        if not isinstance(other, Order):
+            return False
+        return other.order_id == self.order_id
+
+    def __hash__(self):
+        return hash(self.order_id)
 
     @property
     def remaining_weight(self):
         return self.weight - sum(part['weight']
-                                 for part in self._assigned.values())
+                                 for part in self._assigned.values()
+                                 if part is not None)
 
     @property
     def remaining_cbm(self):
-        return self.cbm - sum(part['cbm'] for part in self._assigned.values())
+        return self.cbm - sum(part['cbm'] for part in self._assigned.values()
+                              if part is not None)
 
     @property
     def status(self):
@@ -42,13 +52,13 @@ class Order:
             return 'partial'
 
     def assign_to(self, trip_id: str,
-                  weight: float = None, cbm: float = None) -> None:
+                  weight: Optional[float] = None, cbm: Optional[float] = None) -> None:
         if self.status == 'full':
-            raise ValueError(f"cannot assign, order was fully assigned")
+            raise ValueError("Cannot assign, order was fully assigned")
         w = weight if weight is not None else self.remaining_weight
         c = cbm if cbm is not None else self.remaining_cbm
         if w > self.remaining_weight or c > self.remaining_cbm:
-            raise ValueError(f"exceeds remaining")
+            raise ValueError("Exceeds remaining")
         self._assigned[trip_id] = {'weight': w, 'cbm': c}
         if trip_id not in self.trip_ids:
             self.trip_ids.append(trip_id)
@@ -76,7 +86,7 @@ class Trip:
     def __hash__(self):
         return hash(self.reference)
 
-    def assign(self, order: Order, weight: float = None, cbm: float = None) -> None:
+    def assign(self, order: Order, weight: Optional[float] = None, cbm: Optional[float] = None) -> None:
         w = weight if weight is not None else order.remaining_weight
         c = cbm if cbm is not None else order.remaining_cbm
         order.assign_to(self.reference, w, c)
