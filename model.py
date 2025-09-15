@@ -65,7 +65,7 @@ class Order:
 
     def discharge_from(self, trip_id: str) -> None:
         if trip_id not in self._assigned:
-            raise ValueError('order was not assigned to trip')
+            raise ValueError('Order was not assigned to trip')
         self._assigned.pop(trip_id)
         self.trip_ids.remove(trip_id)
 
@@ -94,7 +94,7 @@ class Trip:
 
     def discharge(self, order: Order):
         if order.order_id not in self._orders:
-            raise ValueError('order was not assigned to trip')
+            raise ValueError('Order was not assigned to trip')
         order.discharge_from(self.reference)
         self._orders.pop(order.order_id)
 

@@ -1,5 +1,5 @@
 import pytest
-from model import *
+from model import Trip, Order
 
 
 def make_trip_and_order(order_weight, order_cbm, store_id='999'):
@@ -33,7 +33,7 @@ def test_cannot_assign_if_remain_volume_smaller_than_required():
     trip.assign(order_big, 120, 300)
 
     new_trip = Trip('T002')
-    with pytest.raises(ValueError, match='exceeds remaining'):
+    with pytest.raises(ValueError, match='Exceeds remaining'):
         new_trip.assign(order_big, weight=90, cbm=300)
 
     assert order_big.trip_ids == ['T001']  # Just one trip was assigned
@@ -45,7 +45,7 @@ def test_cannot_assign_if_order_was_fully_assigned():
     order_big, trip = make_trip_and_order(200, 500)
     trip.assign(order_big)
     new_trip = Trip('T002')
-    with pytest.raises(ValueError, match='cannot assign, order was fully assigned'):
+    with pytest.raises(ValueError, match='Cannot assign, order was fully assigned'):
         new_trip.assign(order_big)
 
     assert order_big.trip_ids == ['T001']  # Just one trip was assigned
@@ -77,7 +77,7 @@ def test_discharge_nonexist_order_raise_error():
     trip.assign(order)
     another_order = Order('ST005', 200, 540, '456')
 
-    with pytest.raises(ValueError, match='order was not assigned to trip'):
+    with pytest.raises(ValueError, match='Order was not assigned to trip'):
         trip.discharge(another_order)
 
 
@@ -115,7 +115,7 @@ def test_order_negative_weight_raises_error():
 def test_assign_order_many_times_raises_error():
     order, trip = make_trip_and_order(300, 500)
     trip.assign(order)
-    with pytest.raises(ValueError, match='cannot assign, order was fully assigned'):
+    with pytest.raises(ValueError, match='Cannot assign, order was fully assigned'):
         trip.assign(order)
 
 

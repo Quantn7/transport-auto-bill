@@ -1,0 +1,48 @@
+@startuml
+'====== Class: Destination ======'
+class Destination {
+    - region: str = ""
+    - province: str = ""
+    - district: str = ""
+    - distance: float = 0.0
+}
+
+'====== Class: Order ======'
+class Order {
+    - order_id: str
+    - weight: float
+    - cbm: float
+    - store_id: str
+    - store_name: str
+    - trip_ids: List[str]
+    - _assigned: Dict[str, dict]
+    + remaining_weight: float
+    + remaining_cbm: float
+    + status: str
+    + assign_to(trip_id: str, weight: float=None, cbm: float=None): void
+    + discharge_from(trip_id: str): void
+}
+
+'====== Class: Trip ======'
+class Trip {
+    - reference: str
+    - _orders: Dict[Order, dict]
+    + can_assign(order: Order, weight: float=None, cbm: float=None): bool
+    + assign(order: Order, weight: float=None, cbm: float=None): void
+    + discharge(order: Order): void
+    + trip_weight: float
+    + trip_cbm: float
+}
+
+'====== Class: Truck ======'
+class Truck {
+    - truckid
+    - max_weight
+    - max_cbm
+}
+
+'====== Relationships ======'
+Trip --> Order : assigns >
+Order --> Trip : trip_ids (str)
+Order --> Destination : optional use
+@enduml
